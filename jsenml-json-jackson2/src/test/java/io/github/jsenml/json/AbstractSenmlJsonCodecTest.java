@@ -25,6 +25,8 @@ import io.github.jsenml.SenmlCodecException;
 import io.github.jsenml.SenmlExtensions;
 import io.github.jsenml.SenmlPack;
 import io.github.jsenml.SenmlRecord;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.StringReader;
 import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
@@ -177,6 +179,23 @@ public abstract class AbstractSenmlJsonCodecTest {
   }
 
   @Test
+  void givenOutputAndInputStreams_whenEncodingAndDecoding_thenUsesUtf8WithoutClosingThem() {
+    SenmlPack pack = SenmlPack.of(SenmlRecord.builder().name("room").stringValue("żółć").build());
+    CloseTrackingOutputStream output = new CloseTrackingOutputStream();
+
+    codec().encode(pack, output);
+
+    assertThat(output.toString(StandardCharsets.UTF_8))
+        .isEqualTo("[{\"n\":\"room\",\"vs\":\"żółć\"}]");
+    assertThat(output.closed).isFalse();
+
+    CloseTrackingInputStream input = new CloseTrackingInputStream(output.toByteArray());
+
+    assertThat(codec().decode(input)).isEqualTo(pack);
+    assertThat(input.closed).isFalse();
+  }
+
+  @Test
   void givenIntegerAndExponentNumbers_whenDecoding_thenReadsAsDouble() {
     SenmlPack pack = codec().decode("[{\"n\":\"a\",\"v\":21,\"t\":1.320067464E9}]");
 
@@ -262,6 +281,13 @@ public abstract class AbstractSenmlJsonCodecTest {
   }
 
   @ParameterizedTest
+  @MethodSource("invalidJson")
+  void givenInvalidInput_whenDecodingStream_thenThrowsCodecException(String json) {
+    ByteArrayInputStream input = new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8));
+
+    assertThatThrownBy(() -> codec().decode(input)).isInstanceOf(SenmlCodecException.class);
+  }
+
   @Test
   void givenExtensions_whenEncoding_thenWritesThemAfterRegisteredFields() {
     SenmlPack pack =
@@ -338,5 +364,29 @@ public abstract class AbstractSenmlJsonCodecTest {
 
   private static Arguments rfcExample(String section, String json, SenmlPack pack) {
     return Arguments.of(Named.of("RFC 8428, Section " + section, json), pack);
+  }
+
+  private static final class CloseTrackingOutputStream extends ByteArrayOutputStream {
+
+    private boolean closed;
+
+    @Override
+    public void close() {
+      closed = true;
+    }
+  }
+
+  private static final class CloseTrackingInputStream extends ByteArrayInputStream {
+
+    private boolean closed;
+
+    CloseTrackingInputStream(byte[] bytes) {
+      super(bytes);
+    }
+
+    @Override
+    public void close() {
+      closed = true;
+    }
   }
 }
