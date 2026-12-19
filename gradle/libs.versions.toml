@@ -1,7 +1,7 @@
 [versions]
 assertj = "3.27.7"
 changelog = "2.5.0"
-errorprone = "2.53.0"
+errorprone = "2.54.0"
 errorprone-plugin = "5.2.0"
 idea-ext = "1.4.1"
 jackson2 = "2.23.0"
