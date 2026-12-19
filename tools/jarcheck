@@ -1,0 +1,50 @@
+#!/bin/bash
+
+###############################################################################
+#
+#   An utility script to checking which Java version compiled each submodule
+#   of this project.
+#
+###############################################################################
+
+echo "===================================================="
+echo "Verifying Java version for classes within JAR files."
+echo ""
+echo "  jsenml-json-jackson2 must be 52 (Java 8)"
+echo "  jsenml-cbor-jackson2 must be 52 (Java 8)"
+echo "  module-info must be 53 (Java 9), in META-INF/versions/9"
+echo ""
+echo "Note that JAR files must exist (./gradlew build)."
+echo ""
+
+echo "===== jsenml-json-jackson2 ===="
+javap \
+    -verbose \
+    -classpath jsenml-json-jackson2/build/libs/jsenml-json-jackson2-*-SNAPSHOT.jar \
+    io.github.jsenml.json.jackson2.JacksonSenmlJsonCodec \
+    | grep "major version"
+
+echo "===== jsenml-json-jackson2 module-info ===="
+tmp="$(mktemp -d)"
+unzip -q -o jsenml-json-jackson2/build/libs/jsenml-json-jackson2-*-SNAPSHOT.jar 'META-INF/versions/9/module-info.class' -d "$tmp"
+javap \
+    -verbose \
+    "$tmp/META-INF/versions/9/module-info.class" \
+    | grep "major version"
+rm -rf "$tmp"
+
+echo "===== jsenml-cbor-jackson2 ===="
+javap \
+    -verbose \
+    -classpath jsenml-cbor-jackson2/build/libs/jsenml-cbor-jackson2-*-SNAPSHOT.jar \
+    io.github.jsenml.cbor.jackson2.JacksonSenmlCborCodec \
+    | grep "major version"
+
+echo "===== jsenml-cbor-jackson2 module-info ===="
+tmp="$(mktemp -d)"
+unzip -q -o jsenml-cbor-jackson2/build/libs/jsenml-cbor-jackson2-*-SNAPSHOT.jar 'META-INF/versions/9/module-info.class' -d "$tmp"
+javap \
+    -verbose \
+    "$tmp/META-INF/versions/9/module-info.class" \
+    | grep "major version"
+rm -rf "$tmp"
