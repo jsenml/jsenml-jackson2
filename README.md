@@ -17,6 +17,21 @@ When both Jackson versions are on the classpath, Jackson is the default; select 
 Full documentation - codecs, modules and development - lives in [`docs/`](docs) and is published to the
 [wiki](https://github.com/jsenml/jsenml-jackson2/wiki).
 
+## Encode and decode
+
+The backend is found by the entry points of `jsenml-facade`. When no other backend is present, `jsonCodec()` and
+`cborCodec()` return its codecs; otherwise select it by name:
+
+```java
+SenmlJsonCodec json = SenmlJson.jsonCodec("jackson2");
+String text = json.encode(pack);
+SenmlPack fromJson = json.decode(text);
+
+SenmlCborCodec cbor = SenmlCbor.cborCodec("jackson2");
+byte[] bytes = cbor.encode(pack);
+SenmlPack fromCbor = cbor.decode(bytes);
+```
+
 ## Your own mappers
 
 The classes mirror the Jackson backends and take Jackson 2 mappers:
