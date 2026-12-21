@@ -65,10 +65,6 @@ tasks.withType<Test>().configureEach {
     }
 
     jvmArgs("-XX:+EnableDynamicAgentLoading")
-
-    systemProperty("user.language", "en")
-    systemProperty("user.country", "US")
-    systemProperty("spring.test.context.cache.maxSize", 5)
 }
 
 tasks.withType<Jar>().configureEach {
